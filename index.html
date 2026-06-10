@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中古車上架條件</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans TC', -apple-system, sans-serif;
+  background: #E8E7E2;
+  color: #1A1A18;
+  font-size: 14px;
+  line-height: 1.75;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+/* trigger button */
+.trigger-wrap {
+  text-align: center;
+}
+.trigger-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 22px;
+  border-radius: 8px;
+  border: 1px solid #1A1A18;
+  background: #1A1A18;
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.trigger-btn:hover { opacity: 0.8; }
+
+/* overlay */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 100;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+.modal-overlay.active { display: flex; }
+
+/* popup panel */
+.modal-panel {
+  background: #F5F4F0;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  border-radius: 16px 16px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideUp 0.25s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(40px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* popup header */
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid #E2E1DC;
+  background: #F5F4F0;
+  flex-shrink: 0;
+}
+.modal-header-text {}
+.modal-header-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #999;
+  margin-bottom: 2px;
+}
+.modal-header-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.modal-header-sub {
+  font-size: 12px;
+  color: #888;
+  margin-top: 2px;
+}
+.modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: #E8E7E2;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 16px;
+  color: #555;
+  transition: background 0.12s;
+}
+.modal-close:hover { background: #D8D7D2; }
+
+/* scrollable body */
+.modal-body {
+  overflow-y: auto;
+  padding: 16px 16px 32px;
+  flex: 1;
+}
+
+/* rule card */
+.rule-card {
+  background: #fff;
+  border: 1px solid #E2E1DC;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.rule-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  border-bottom: 1px solid #F0EFE9;
+  background: #FAFAF7;
+}
+.rule-index {
+  width: 20px;
+  height: 20px;
+  background: #1A1A18;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.rule-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1A1A18;
+  flex: 1;
+}
+.rule-badge {
+  font-size: 11px;
+  color: #AAA;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.rule-body {
+  padding: 11px 16px;
+  font-size: 13px;
+  color: #333;
+  line-height: 1.8;
+}
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.tag.allow {
+  background: #E4F3E8;
+  color: #1A6633;
+  border: 1px solid #B8DEC3;
+}
+.tag.deny {
+  background: #FDECEA;
+  color: #A8200D;
+  border: 1px solid #F5C0BB;
+}
+.or-sep {
+  font-size: 11px;
+  color: #BBB;
+}
+.rule-note {
+  font-size: 12px;
+  color: #888;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #E8E7E2;
+  line-height: 1.65;
+}
+</style>
+</head>
+<body>
+
+<div class="trigger-wrap">
+  <button class="trigger-btn" onclick="openModal()">上架條件說明</button>
+</div>
+
+<!-- overlay -->
+<div class="modal-overlay" id="modal" onclick="handleOverlayClick(event)">
+  <div class="modal-panel">
+
+    <div class="modal-header">
+      <div class="modal-header-text">
+        <div class="modal-header-title">中古車上架條件</div>
+        <div class="modal-header-sub">以下 8 項條件須全部同時滿足</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="rule-card">
+        <div class="rule-header">
+          <div class="rule-index">1</div>
+          <div class="rule-title">CRS 車籍 BU</div>
+          <div class="rule-badge">擇一滿足</div>
+        </div>
+        <div class="rule-body">
+          <div class="tag-row">
+            <span class="tag allow">中古</span>
+            <span class="or-sep">或</span>
+            <span class="tag allow">調度</span>
+            <span class="or-sep">或</span>
+            <span class="tag allow">訂閱</span>
+          </div>
+          <div class="rule-note">
+            若為調度，需允許撥車<br>
+            若為訂閱，需允許撥車，且訂閱無未完成訂單
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-header">
+          <div class="rule-index">2</div>
+          <div class="rule-title">CRS 營運狀態</div>
+          <div class="rule-badge">擇一滿足</div>
+        </div>
+        <div class="rule-body">
+          <div class="tag-row">
+            <span class="tag allow">營運</span>
+            <span class="or-sep">或</span>
+            <span class="tag allow">整備</span>
+            <span class="or-sep">或</span>
+            <span class="tag allow">新增車輛</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-header">
+          <div class="rule-index">3</div>
+          <div class="rule-title">車輛停放位置</div>
+        </div>
+        <div class="rule-body">
+          必須停放在<strong>中古車有效車庫</strong>（實車已入庫）
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-header">
+          <div class="rule-index">4</div>
+          <div class="rule-title">調度狀態</div>
+          <div class="rule-badge">擇一滿足</div>
+        </div>
+        <div class="rule-body">
+          <div class="tag-row">
+            <span class="tag allow">開放</span>
+            <span class="or-sep">或</span>
+            <span class="tag allow">成交</span>
+            <span class="or-sep">或</span>
+            <span class="tag allow">待分配</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-header">
+          <div class="rule-index">5</div>
+          <div class="rule-title">調度用途分配</div>
+          <div class="rule-badge">擇一滿足</div>
+        </div>
+        <div class="rule-body">
+          <div class="tag-row">
+            <span class="tag allow">中古車</span>
+            <span class="or-sep">或</span>
+            <span class="tag allow">電動車</span>
+            <span class="or-sep">或</span>
+            <span class="tag allow">客戶轉租</span>
+            <span class="or-sep">或</span>
+            <span class="tag allow">客戶購回</span>
+            <span class="or-sep">或</span>
+            <span class="tag allow">調度</span>
+            <span class="or-sep">或</span>
+            <span class="tag allow">訂閱待訂</span>
+          </div>
+          <div class="rule-note">若為訂閱待訂，CRS 須為非專案車</div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-header">
+          <div class="rule-index">6</div>
+          <div class="rule-title">中古車車籍狀態</div>
+        </div>
+        <div class="rule-body">
+          不得為以下任一狀態：
+          <div class="tag-row" style="margin-top:7px;">
+            <span class="tag deny">成交</span>
+            <span class="tag deny">拍賣結案</span>
+            <span class="tag deny">出售結案</span>
+            <span class="tag deny">已除帳</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-header">
+          <div class="rule-index">7</div>
+          <div class="rule-title">核價狀態</div>
+        </div>
+        <div class="rule-body">
+          必須為<strong>已核價</strong>，且核價日期<strong>未超過三個月</strong>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-header">
+          <div class="rule-index">8</div>
+          <div class="rule-title">照片數量</div>
+        </div>
+        <div class="rule-body">
+          必須有 <strong>10 張以上照片</strong>
+          <div class="rule-note">僅人工上架時檢查；每日排程同步不檢查此條件</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function openModal()  { document.getElementById('modal').classList.add('active'); }
+function closeModal() { document.getElementById('modal').classList.remove('active'); }
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modal')) closeModal();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
