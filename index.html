@@ -123,13 +123,96 @@ body {
   flex: 1;
 }
 
+/* summary banner */
+.summary-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  border: 1px solid;
+}
+.summary-banner.pass {
+  background: #E4F3E8;
+  border-color: #B8DEC3;
+}
+.summary-banner.fail {
+  background: #FDECEA;
+  border-color: #F5C0BB;
+}
+.summary-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 17px;
+  color: #fff;
+  font-weight: 700;
+}
+.summary-banner.pass .summary-icon { background: #1A6633; }
+.summary-banner.fail .summary-icon { background: #A8200D; }
+.summary-text-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+.summary-banner.pass .summary-text-title { color: #1A6633; }
+.summary-banner.fail .summary-text-title { color: #A8200D; }
+.summary-text-sub {
+  font-size: 12px;
+  color: #777;
+  margin-top: 1px;
+}
+
+/* loading state */
+.loading-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  gap: 12px;
+  color: #999;
+  font-size: 13px;
+}
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #E2E1DC;
+  border-top-color: #1A1A18;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
 /* rule card */
+.sim-hint {
+  font-size: 11px;
+  color: #999;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
 .rule-card {
   background: #fff;
   border: 1px solid #E2E1DC;
   border-radius: 10px;
   overflow: hidden;
   margin-bottom: 8px;
+  cursor: pointer;
+  transition: box-shadow 0.12s, transform 0.12s;
+}
+.rule-card:hover {
+  box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+}
+.rule-card:active {
+  transform: scale(0.997);
+}
+.rule-card.status-fail {
+  border-color: #F0BDB6;
 }
 .rule-header {
   display: flex;
@@ -164,6 +247,33 @@ body {
   font-weight: 400;
   white-space: nowrap;
 }
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 20px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.status-pill.pass {
+  background: #E4F3E8;
+  color: #1A6633;
+}
+.status-pill.fail {
+  background: #FDECEA;
+  color: #A8200D;
+}
+.status-pill .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.status-pill.pass .dot { background: #1A6633; }
+.status-pill.fail .dot { background: #A8200D; }
+
 .rule-body {
   padding: 11px 16px;
   font-size: 13px;
@@ -186,14 +296,16 @@ body {
   white-space: nowrap;
 }
 .tag.allow {
-  background: #E4F3E8;
-  color: #1A6633;
-  border: 1px solid #B8DEC3;
+  background: #F0EFE9;
+  color: #1A1A18;
+  font-weight: 700;
+  border: 1px solid #E2E1DC;
 }
 .tag.deny {
-  background: #FDECEA;
-  color: #A8200D;
-  border: 1px solid #F5C0BB;
+  background: #F0EFE9;
+  color: #1A1A18;
+  font-weight: 700;
+  border: 1px solid #E2E1DC;
 }
 .or-sep {
   font-size: 11px;
@@ -206,6 +318,37 @@ body {
   padding-top: 8px;
   border-top: 1px dashed #E8E7E2;
   line-height: 1.65;
+}
+
+/* check result block */
+.result-block {
+  margin-top: 9px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.result-block.pass {
+  background: #F1F8F3;
+  color: #1A6633;
+}
+.result-block.fail {
+  background: #FCF1F0;
+  color: #A8200D;
+}
+.result-block .result-icon {
+  font-size: 13px;
+  line-height: 1.5;
+  flex-shrink: 0;
+}
+.result-block .result-text strong {
+  font-weight: 700;
+}
+.result-block .result-label {
+  font-weight: 700;
+  margin-right: 4px;
 }
 </style>
 </head>
@@ -227,140 +370,220 @@ body {
       <button class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button>
     </div>
 
-    <div class="modal-body">
-
-      <div class="rule-card">
-        <div class="rule-header">
-          <div class="rule-index">1</div>
-          <div class="rule-title">CRS 車籍 BU</div>
-          <div class="rule-badge">擇一滿足</div>
-        </div>
-        <div class="rule-body">
-          <div class="tag-row">
-            <span class="tag allow">中古</span>
-            <span class="or-sep">或</span>
-            <span class="tag allow">調度</span>
-            <span class="or-sep">或</span>
-            <span class="tag allow">訂閱</span>
-          </div>
-          <div class="rule-note">
-            若為調度，需允許撥車<br>
-            若為訂閱，需允許撥車，且訂閱無未完成訂單
-          </div>
-        </div>
-      </div>
-
-      <div class="rule-card">
-        <div class="rule-header">
-          <div class="rule-index">2</div>
-          <div class="rule-title">CRS 營運狀態</div>
-          <div class="rule-badge">擇一滿足</div>
-        </div>
-        <div class="rule-body">
-          <div class="tag-row">
-            <span class="tag allow">營運</span>
-            <span class="or-sep">或</span>
-            <span class="tag allow">整備</span>
-            <span class="or-sep">或</span>
-            <span class="tag allow">新增車輛</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="rule-card">
-        <div class="rule-header">
-          <div class="rule-index">3</div>
-          <div class="rule-title">車輛停放位置</div>
-        </div>
-        <div class="rule-body">
-          必須停放在<strong>中古車有效車庫</strong>（實車已入庫）
-        </div>
-      </div>
-
-      <div class="rule-card">
-        <div class="rule-header">
-          <div class="rule-index">4</div>
-          <div class="rule-title">調度狀態</div>
-          <div class="rule-badge">擇一滿足</div>
-        </div>
-        <div class="rule-body">
-          <div class="tag-row">
-            <span class="tag allow">開放</span>
-            <span class="or-sep">或</span>
-            <span class="tag allow">成交</span>
-            <span class="or-sep">或</span>
-            <span class="tag allow">待分配</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="rule-card">
-        <div class="rule-header">
-          <div class="rule-index">5</div>
-          <div class="rule-title">調度用途分配</div>
-          <div class="rule-badge">擇一滿足</div>
-        </div>
-        <div class="rule-body">
-          <div class="tag-row">
-            <span class="tag allow">中古車</span>
-            <span class="or-sep">或</span>
-            <span class="tag allow">電動車</span>
-            <span class="or-sep">或</span>
-            <span class="tag allow">客戶轉租</span>
-            <span class="or-sep">或</span>
-            <span class="tag allow">客戶購回</span>
-            <span class="or-sep">或</span>
-            <span class="tag allow">調度</span>
-            <span class="or-sep">或</span>
-            <span class="tag allow">訂閱待訂</span>
-          </div>
-          <div class="rule-note">若為訂閱待訂，CRS 須為非專案車</div>
-        </div>
-      </div>
-
-      <div class="rule-card">
-        <div class="rule-header">
-          <div class="rule-index">6</div>
-          <div class="rule-title">中古車車籍狀態</div>
-        </div>
-        <div class="rule-body">
-          不得為以下任一狀態：
-          <div class="tag-row" style="margin-top:7px;">
-            <span class="tag deny">成交</span>
-            <span class="tag deny">拍賣結案</span>
-            <span class="tag deny">出售結案</span>
-            <span class="tag deny">已除帳</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="rule-card">
-        <div class="rule-header">
-          <div class="rule-index">7</div>
-          <div class="rule-title">核價狀態</div>
-        </div>
-        <div class="rule-body">
-          必須為<strong>已核價</strong>，且核價日期<strong>未超過三個月</strong>
-        </div>
-      </div>
-
-      <div class="rule-card">
-        <div class="rule-header">
-          <div class="rule-index">8</div>
-          <div class="rule-title">照片數量</div>
-        </div>
-        <div class="rule-body">
-          必須有 <strong>10 張以上照片</strong>
-          <div class="rule-note">僅人工上架時檢查；每日排程同步不檢查此條件</div>
-        </div>
-      </div>
-
+    <div class="modal-body" id="modalBody">
+      <!-- 內容由 JS 依模擬／後端檢查結果動態渲染 -->
     </div>
   </div>
 </div>
 
 <script>
-function openModal()  { document.getElementById('modal').classList.add('active'); }
+/* ============================================================
+   規則定義（畫面靜態描述）+ 後端檢查結果欄位 (result)
+   result.pass:  true / false
+   result.label: 結果摘要文字，例如「CRS BU：中古」
+   --------------------------------------------------------------
+   之後接後端時，只需要把每個 rule 的 result 換成 API 回來的值即可，
+   下面 fetchCheckResults() 目前用 setTimeout 模擬非同步呼叫。
+   ============================================================ */
+
+/* 每項規則同時準備「通過」與「不通過」的模擬文字，
+   點擊卡片時在兩者之間切換，方便預覽畫面效果。
+   之後接後端時，拿掉 passLabel/failLabel，直接用 API 回傳的
+   result.pass 與 result.label 即可，並把卡片點擊切換邏輯移除。 */
+const rules = [
+  {
+    index: 1,
+    title: 'CRS 車籍 BU',
+    badge: '擇一滿足',
+    body: `
+      <div class="tag-row">
+        <span class="tag allow">中古</span>
+        <span class="or-sep">或</span>
+        <span class="tag allow">調度</span>
+        <span class="or-sep">或</span>
+        <span class="tag allow">訂閱</span>
+      </div>
+      <div class="rule-note">
+        若為調度，需允許撥車<br>
+        若為訂閱，需允許撥車，且訂閱無未完成訂單
+      </div>
+    `,
+    passLabel: 'CRS BU：中古',
+    failLabel: 'CRS BU：長租',
+    result: { pass: true }
+  },
+  {
+    index: 2,
+    title: 'CRS 營運狀態',
+    badge: '擇一滿足',
+    body: `
+      <div class="tag-row">
+        <span class="tag allow">營運</span>
+        <span class="or-sep">或</span>
+        <span class="tag allow">整備</span>
+        <span class="or-sep">或</span>
+        <span class="tag allow">新增車輛</span>
+      </div>
+    `,
+    passLabel: '營運狀態：營運',
+    failLabel: '營運狀態：報廢',
+    result: { pass: true }
+  },
+  {
+    index: 3,
+    title: '車輛停放位置',
+    body: `必須停放在<strong>中古車有效車庫</strong>（實車已入庫）`,
+    passLabel: '目前車輛位置：中古車有效車庫（已入庫）',
+    failLabel: '目前車輛位置：總公司調度場（非中古車有效車庫）',
+    result: { pass: false }
+  },
+  {
+    index: 4,
+    title: '調度狀態',
+    badge: '擇一滿足',
+    body: `
+      <div class="tag-row">
+        <span class="tag allow">開放</span>
+        <span class="or-sep">或</span>
+        <span class="tag allow">成交</span>
+        <span class="or-sep">或</span>
+        <span class="tag allow">待分配</span>
+      </div>
+    `,
+    passLabel: '調度狀態：待分配',
+    failLabel: '調度狀態：審核中',
+    result: { pass: true }
+  },
+  {
+    index: 5,
+    title: '調度用途分配',
+    badge: '擇一滿足',
+    body: `
+      <div class="tag-row">
+        <span class="tag allow">中古車</span>
+        <span class="or-sep">或</span>
+        <span class="tag allow">電動車</span>
+        <span class="or-sep">或</span>
+        <span class="tag allow">客戶轉租</span>
+        <span class="or-sep">或</span>
+        <span class="tag allow">客戶購回</span>
+        <span class="or-sep">或</span>
+        <span class="tag allow">調度</span>
+        <span class="or-sep">或</span>
+        <span class="tag allow">訂閱待訂</span>
+      </div>
+      <div class="rule-note">若為訂閱待訂，CRS 須為非專案車</div>
+    `,
+    passLabel: '用途分配：中古車',
+    failLabel: '用途分配：長期租賃',
+    result: { pass: true }
+  },
+  {
+    index: 6,
+    title: '中古車車籍狀態',
+    body: `
+      不得為以下任一狀態：
+      <div class="tag-row" style="margin-top:7px;">
+        <span class="tag deny">成交</span>
+        <span class="tag deny">拍賣結案</span>
+        <span class="tag deny">出售結案</span>
+        <span class="tag deny">已除帳</span>
+      </div>
+    `,
+    passLabel: '車籍狀態：上架中',
+    failLabel: '車籍狀態：成交',
+    result: { pass: false }
+  },
+  {
+    index: 7,
+    title: '核價狀態',
+    body: `必須為<strong>已核價</strong>，且核價日期<strong>未超過三個月</strong>`,
+    passLabel: '核價狀態：已核價（核價日期 2026-04-10，未超過三個月）',
+    failLabel: '核價狀態：已核價（核價日期 2026-02-01，已超過三個月）',
+    result: { pass: true }
+  },
+  {
+    index: 8,
+    title: '照片數量',
+    body: `必須有 <strong>10 張以上照片</strong>`,
+    note: '僅人工上架時檢查；每日排程同步不檢查此條件',
+    passLabel: '照片數量：14 張',
+    failLabel: '照片數量：6 張',
+    result: { pass: true }
+  },
+];
+
+function renderLoading() {
+  document.getElementById('modalBody').innerHTML = `
+    <div class="loading-wrap">
+      <div class="spinner"></div>
+      正在檢查上架條件…
+    </div>
+  `;
+}
+
+function toggleRule(index) {
+  const rule = rules.find(r => r.index === index);
+  rule.result.pass = !rule.result.pass;
+  renderResults(rules);
+}
+
+function renderResults(data) {
+  const failCount = data.filter(r => !r.result.pass).length;
+  const allPass = failCount === 0;
+
+  const summaryHtml = `
+    <div class="summary-banner ${allPass ? 'pass' : 'fail'}">
+      <div class="summary-icon">${allPass ? '✓' : '✕'}</div>
+      <div>
+        <div class="summary-text-title">${allPass ? '符合上架條件' : '不符合上架條件'}</div>
+        <div class="summary-text-sub">${allPass ? '8 / 8 項條件皆通過' : `8 項中有 ${failCount} 項未通過，請見下方標示`}</div>
+      </div>
+    </div>
+    <div class="sim-hint">點擊卡片可切換該項目的通過／不通過狀態（模擬資料用）</div>
+  `;
+
+  const cardsHtml = data.map(rule => {
+    const passed = rule.result.pass;
+    const label = passed ? rule.passLabel : rule.failLabel;
+    const noteHtml = rule.note ? `<div class="rule-note">${rule.note}</div>` : '';
+    return `
+      <div class="rule-card ${passed ? '' : 'status-fail'}" onclick="toggleRule(${rule.index})">
+        <div class="rule-header">
+          <div class="rule-index">${rule.index}</div>
+          <div class="rule-title">${rule.title}</div>
+          ${rule.badge ? `<div class="rule-badge">${rule.badge}</div>` : ''}
+          <div class="status-pill ${passed ? 'pass' : 'fail'}">
+            <span class="dot"></span>${passed ? '通過' : '不通過'}
+          </div>
+        </div>
+        <div class="rule-body">
+          ${rule.body}
+          ${noteHtml}
+          <div class="result-block ${passed ? 'pass' : 'fail'}">
+            <span class="result-icon">${passed ? '✓' : '✕'}</span>
+            <span class="result-text"><span class="result-label">${passed ? '通過：' : '不通過：'}</span>${label}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('modalBody').innerHTML = summaryHtml + cardsHtml;
+}
+
+/* 模擬後端非同步檢查呼叫，之後接 API 時把這個函式改成 fetch(...) */
+function fetchCheckResults() {
+  renderLoading();
+  setTimeout(() => {
+    renderResults(rules);
+  }, 600);
+}
+
+function openModal()  {
+  document.getElementById('modal').classList.add('active');
+  fetchCheckResults();
+}
 function closeModal() { document.getElementById('modal').classList.remove('active'); }
 function handleOverlayClick(e) {
   if (e.target === document.getElementById('modal')) closeModal();
